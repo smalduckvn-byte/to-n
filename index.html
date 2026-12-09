@@ -3,104 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mô phỏng số trung bình cộng</title>
+<title>Bảng tần số và số trung bình</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 22px;
-    background: #f3f4f6; color: #30343b;
-    font-family: Arial, Helvetica, sans-serif;
-  }
-  .app {
-    width: min(760px, 100%); margin: 0 auto;
-    background: #fff; border: 1px solid #dedede;
-    border-radius: 24px; overflow: hidden;
-    box-shadow: 0 5px 22px rgba(0,0,0,.05);
-  }
-  .visual {
-    min-height: 250px; padding: 30px 20px 25px;
-    display: grid; grid-template-columns: 1fr 48px 1fr;
-    align-items: center; gap: 12px;
-  }
-  .panel { min-width: 0; text-align: center; }
-  .heading { font-size: 13px; color: #555; margin-bottom: 28px; }
-  .columns {
-    min-height: 120px; display: flex; align-items: flex-end;
-    justify-content: center; gap: 8px;
-  }
-  .column { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
-  .blocks { display: flex; flex-direction: column-reverse; gap: 2px; }
-  .block { width: 22px; height: 6px; border-radius: 2px; background: #078df0; }
-  .column-label { font-size: 12px; margin-top: 7px; color: #4b5563; }
-  .arrow { text-align: center; color: #078df0; font-size: 34px; }
-  .lower { background: #f7f7f7; border-top: 1px solid #ddd; padding: 20px 22px 18px; }
-  .formula { text-align: center; font: 21px Georgia, serif; margin: 0 0 12px; overflow-wrap: anywhere; }
-  .explanation { text-align: center; font: 15px Georgia, serif; margin-bottom: 22px; }
-  .controls { display: grid; gap: 12px; }
-  .control-row { display: grid; grid-template-columns: 35px 28px minmax(0,1fr); align-items: center; gap: 9px; }
-  .x-label { font: italic 16px Georgia, serif; }
-  .value { font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
-  input[type=range] {
-    appearance: none; width: 100%; height: 22px; border-radius: 20px;
-    background: #e9e9e9; outline: none; cursor: pointer; margin: 0;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: white; border: 1px solid #d5d5d5; box-shadow: 0 1px 3px #ccc;
-  }
-  input[type=range]::-moz-range-thumb {
-    width: 18px; height: 18px; border-radius: 50%;
-    background: white; border: 1px solid #d5d5d5; box-shadow: 0 1px 3px #ccc;
-  }
-  .actions { display: flex; justify-content: space-between; gap: 12px; padding: 24px 5px 0; }
-  button {
-    border: 0; background: transparent; padding: 9px 12px;
-    color: #252525; font-weight: 700; font-size: 13px; cursor: pointer;
-    border-radius: 8px;
-  }
-  button:hover { background: #e9f4ff; color: #067bd2; }
-  button:disabled { opacity: .35; cursor: not-allowed; }
-  .hint { color: #777; font-size: 12px; text-align: center; margin: 12px 0 0; }
-  @media (max-width: 480px) {
-    body { padding: 10px; }
-    .visual { padding: 24px 8px; gap: 4px; grid-template-columns: 1fr 28px 1fr; }
-    .block { width: 15px; height: 5px; }
-    .columns { gap: 5px; }
-    .arrow { font-size: 25px; }
-    .formula { font-size: 17px; }
-    .lower { padding: 18px 13px; }
-  }
+*{box-sizing:border-box}
+body{margin:0;padding:22px;background:#f3f4f6;color:#30343b;font-family:Arial,Helvetica,sans-serif}
+.app{width:min(900px,100%);margin:0 auto;background:#fff;border:1px solid #dedede;border-radius:24px;overflow:hidden;box-shadow:0 5px 22px rgba(0,0,0,.05)}
+.visual{min-height:260px;padding:28px 18px;display:grid;grid-template-columns:1fr 42px 1fr;align-items:center;gap:10px}
+.panel{min-width:0;text-align:center}.heading{font-size:13px;color:#555;margin-bottom:25px}
+.columns{height:155px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(5px,1.5vw,14px);flex-wrap:nowrap;overflow:hidden;padding:0 4px 3px;border-bottom:1px solid #d8dde5}
+.column{height:100%;min-width:0;flex:1;max-width:48px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.bar{width:min(100%,30px);min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#36a5ff,#0780dc);transition:height .15s ease}
+.column-label{font-size:11px;color:#4b5563;white-space:nowrap}
+.bar-value{font-size:11px;color:#3f4854;font-variant-numeric:tabular-nums}
+.arrow{text-align:center;color:#078df0;font-size:34px}
+.lower{background:#f7f7f7;border-top:1px solid #ddd;padding:20px 22px}
+.formula{text-align:center;font:21px Georgia,serif;margin:0 0 12px;overflow-wrap:anywhere}
+.explanation{text-align:center;font:15px Georgia,serif;margin-bottom:22px}
+.controls{display:grid;gap:12px}
+.control-row{display:grid;grid-template-columns:48px 62px minmax(0,1fr) 30px;align-items:center;gap:9px}
+.x-label{font:italic 15px Georgia,serif}
+.fixed-value{font-size:13px;text-align:center;color:#333}
+.n-label{font:italic 15px Georgia,serif}
+.freq{font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;height:22px;border-radius:20px;background:#e9e9e9;outline:none;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #d5d5d5;box-shadow:0 1px 3px #ccc}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #d5d5d5;box-shadow:0 1px 3px #ccc}
+.actions{display:flex;justify-content:space-between;gap:12px;padding:22px 5px 0}
+button{border:0;background:transparent;padding:9px 12px;color:#252525;font-weight:700;font-size:13px;cursor:pointer;border-radius:8px}
+button:hover{background:#e9f4ff;color:#067bd2}button:disabled{opacity:.35;cursor:not-allowed}
+.hint{color:#777;font-size:12px;text-align:center;margin:12px 0 0;line-height:1.5}
+.legend{text-align:center;color:#666;font-size:12px;margin-top:8px}
+@media(max-width:520px){body{padding:10px}.visual{padding:22px 7px;grid-template-columns:1fr 25px 1fr;gap:3px}.block{width:9px;height:5px}.columns{gap:3px}.arrow{font-size:24px}.formula{font-size:17px}.lower{padding:17px 12px}.control-row{grid-template-columns:36px 43px minmax(0,1fr) 24px;gap:5px}.fixed-value,.freq{font-size:12px}}
 </style>
 </head>
 <body>
 <main class="app">
-  <section class="visual" aria-label="Minh họa chia đều">
-    <div class="panel">
-      <div class="heading">Original amounts</div>
-      <div class="columns" id="original" aria-label="Các giá trị ban đầu"></div>
-    </div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="panel">
-      <div class="heading">Equal shares</div>
-      <div class="columns" id="equal" aria-label="Các phần bằng nhau"></div>
-    </div>
-  </section>
-
-  <section class="lower">
-    <div class="formula" id="formula" aria-live="polite"></div>
-    <div class="explanation">x̄ is the arithmetic mean (simple average)</div>
-    <div class="controls" id="controls"></div>
-    <div class="actions">
-      <button id="remove" type="button">Remove value</button>
-      <button id="add" type="button">Add value</button>
-    </div>
-    <p class="hint">Kéo thanh trượt để thay đổi giá trị. Nhấn “Add value” để thêm x₄, x₅, x₆,... không giới hạn.</p>
-  </section>
+<section class="visual" aria-label="Minh họa dữ liệu có tần số">
+  <div class="panel">
+    <div class="heading">Original data (frequency)</div>
+    <div class="columns" id="original"></div>
+    <div class="legend">Chiều cao cột biểu thị tần số nᵢ</div>
+  </div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="panel">
+    <div class="heading">Equal shares (mean)</div>
+    <div class="columns" id="equal"></div>
+    <div class="legend">Mỗi cột có chiều cao bằng số trung bình</div>
+  </div>
+</section>
+<section class="lower">
+  <div class="formula" id="formula" aria-live="polite"></div>
+  <div class="explanation">Số trung bình = Tổng (giá trị × tần số) / Tổng tần số</div>
+  <div class="controls" id="controls"></div>
+  <div class="actions">
+    <button id="remove" type="button">Remove xᵢ</button>
+    <button id="add" type="button">Add xᵢ</button>
+  </div>
+  <p class="hint">Giá trị xᵢ được giữ cố định. Kéo thanh trượt nᵢ để tăng hoặc giảm tần số tương ứng. Có thể thêm x₄, x₅, x₆,... tùy ý.</p>
+</section>
 </main>
-
 <script>
 (() => {
-  let values = [8, 9, 7];
+  // Các giá trị x_i cố định ban đầu; mỗi n_i là tần số có thể điều chỉnh.
+  const categories = [8, 9, 7];
+  let frequencies = [1, 1, 1];
+
   const original = document.getElementById('original');
   const equal = document.getElementById('equal');
   const controls = document.getElementById('controls');
@@ -108,98 +75,115 @@
   const addButton = document.getElementById('add');
   const removeButton = document.getElementById('remove');
 
-  function makeColumn(value, label, fractional = false) {
-    const column = document.createElement('div');
-    column.className = 'column';
-    const blocks = document.createElement('div');
-    blocks.className = 'blocks';
+  const fmt = value => Number.isInteger(value) ? String(value) : value.toFixed(2);
 
-    const whole = Math.floor(value);
-    for (let i = 0; i < whole; i++) {
-      const block = document.createElement('span');
-      block.className = 'block';
-      blocks.appendChild(block);
-    }
-    const fraction = value - whole;
-    if (fraction > 0.001) {
-      const block = document.createElement('span');
-      block.className = 'block';
-      block.style.opacity = String(fraction);
-      blocks.appendChild(block);
-    }
-    column.appendChild(blocks);
+  function makeBar(height, maxHeight, label, valueText) {
+    const col = document.createElement('div');
+    col.className = 'column';
 
-    if (label !== null) {
-      const caption = document.createElement('div');
-      caption.className = 'column-label';
-      caption.textContent = label;
-      column.appendChild(caption);
-    }
-    return column;
+    const value = document.createElement('div');
+    value.className = 'bar-value';
+    value.textContent = valueText;
+
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const percent = maxHeight > 0 ? (height / maxHeight) * 100 : 0;
+    bar.style.height = `${Math.max(height > 0 ? 3 : 0, percent)}%`;
+
+    const caption = document.createElement('div');
+    caption.className = 'column-label';
+    caption.textContent = label;
+
+    col.append(value, bar, caption);
+    return col;
   }
 
   function updateVisuals() {
-    const count = values.length;
-    const total = values.reduce((sum, value) => sum + value, 0);
-    const mean = count ? total / count : 0;
+    const totalFrequency = frequencies.reduce((a,b) => a+b, 0);
+    const weightedTotal = categories.reduce((sum, x, i) => sum + x * frequencies[i], 0);
+    const mean = totalFrequency ? weightedTotal / totalFrequency : 0;
 
+    formula.textContent = totalFrequency
+      ? `x̄ = (${categories.map((x,i) => `${x} × ${frequencies[i]}`).join(' + ')}) / (${frequencies.join(' + ')}) = ${weightedTotal} / ${totalFrequency} = ${fmt(mean)}`
+      : 'Tổng tần số bằng 0 — hãy tăng ít nhất một tần số.';
+
+    // Biểu đồ trái: mỗi x_i chỉ có một cột, chiều cao thể hiện tần số n_i.
     original.replaceChildren();
-    values.forEach(value => original.appendChild(makeColumn(value, value)));
+    const maxFrequency = Math.max(1, ...frequencies);
+    categories.forEach((x, i) => {
+      original.appendChild(makeBar(frequencies[i], maxFrequency, `x${i+1}`, `n=${frequencies[i]}`));
+    });
 
+    // Biểu đồ phải: các phần bằng nhau, mỗi cột có chiều cao biểu thị số trung bình.
+    // Giới hạn số cột hiển thị để biểu đồ luôn gọn khi cỡ mẫu lớn.
     equal.replaceChildren();
-    values.forEach(() => equal.appendChild(makeColumn(mean, null)));
-
-    const sumText = values.join(' + ');
-    const meanText = Number.isInteger(mean) ? mean : mean.toFixed(2);
-    formula.textContent = count
-      ? `x̄ = (${sumText}) / ${count} = ${total} / ${count} = ${meanText}`
-      : 'Chưa có dữ liệu';
+    if (totalFrequency > 0) {
+      const shown = Math.min(totalFrequency, 10);
+      for (let i = 0; i < shown; i++) {
+        equal.appendChild(makeBar(mean, Math.max(1, mean), '', fmt(mean)));
+      }
+      if (totalFrequency > shown) {
+        const more = document.createElement('div');
+        more.className = 'column-label';
+        more.textContent = `+${totalFrequency - shown} phần`;
+        more.style.alignSelf = 'flex-end';
+        equal.appendChild(more);
+      }
+    }
   }
 
   function buildControls() {
     controls.replaceChildren();
-    values.forEach((value, index) => {
-      const row = document.createElement('label');
+    categories.forEach((x, i) => {
+      const row = document.createElement('div');
       row.className = 'control-row';
 
-      const name = document.createElement('span');
-      name.className = 'x-label';
-      name.innerHTML = `x<sub>${index + 1}</sub>`;
+      const xName = document.createElement('span');
+      xName.className = 'x-label';
+      xName.innerHTML = `x<sub>${i+1}</sub>`;
 
-      const output = document.createElement('output');
-      output.className = 'value';
-      output.textContent = value;
+      const fixed = document.createElement('span');
+      fixed.className = 'fixed-value';
+      fixed.textContent = `= ${x}`;
 
       const slider = document.createElement('input');
       slider.type = 'range';
-      slider.min = '1';
+      slider.min = '0';
       slider.max = '20';
       slider.step = '1';
-      slider.value = value;
-      slider.setAttribute('aria-label', `Điều chỉnh x${index + 1}`);
+      slider.value = frequencies[i];
+      slider.setAttribute('aria-label', `Tần số n${i+1} của x${i+1}`);
+
+      const freq = document.createElement('output');
+      freq.className = 'freq';
+      freq.innerHTML = `n<sub>${i+1}</sub>: ${frequencies[i]}`;
 
       slider.addEventListener('input', () => {
-        values[index] = Number(slider.value);
-        output.textContent = slider.value;
+        frequencies[i] = Number(slider.value);
+        freq.innerHTML = `n<sub>${i+1}</sub>: ${frequencies[i]}`;
         updateVisuals();
       });
 
-      row.append(name, output, slider);
+      row.append(xName, fixed, slider, freq);
       controls.appendChild(row);
     });
     addButton.disabled = false;
-    removeButton.disabled = values.length <= 1;
+    removeButton.disabled = categories.length <= 1;
   }
 
   addButton.addEventListener('click', () => {
-    values.push(5);
+    // Giá trị x mới được gán tự động theo thứ tự; tần số ban đầu là 1.
+    const nextX = categories.length ? Math.max(...categories) + 1 : 1;
+    categories.push(nextX);
+    frequencies.push(1);
     buildControls();
     updateVisuals();
   });
 
   removeButton.addEventListener('click', () => {
-    if (values.length > 1) {
-      values.pop();
+    if (categories.length > 1) {
+      categories.pop();
+      frequencies.pop();
       buildControls();
       updateVisuals();
     }
